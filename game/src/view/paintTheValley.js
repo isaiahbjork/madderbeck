@@ -89,6 +89,7 @@ export function paintTheValley(painter, state, cam) {
   }
   safely(() => drawNetherby(ctx, state.world, state.netherby.patience, env));
   selectionRing(ctx, state, env);
+  for (const f of state.folk) if (!f.selected && f.path && f.step < f.path.length) drawTheWayAhead(ctx, f, env);
   for (const f of state.folk) if (f.selected) drawTheWaySent(ctx, f, env);
 
   // night falls over the valley; fires and lit vats glow through it
@@ -116,6 +117,27 @@ export function paintTheValley(painter, state, cam) {
     safely(() => drawGhost(ctx, { ...gh.def, w: gh.w, h: gh.h }, gh.ok, env));
     ctx.restore();
   }
+}
+
+// Everyone on the move shows where they are going: a faint dotted route to a small ring, and what
+// they carry (a swatch at the far end) when they are hauling.
+function drawTheWayAhead(ctx, f, env) {
+  const way = f.path.slice(f.step || 0);
+  if (!way.length) return;
+  const [ex, ey] = way[way.length - 1];
+  if (Math.hypot(ex - f.x, ey - f.y) < 1.5) return;
+  ctx.save();
+  ctx.setLineDash([1.2, 2.6]); ctx.lineDashOffset = -env.t * 8;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(39,48,74,0.55)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(f.x * TILE, f.y * TILE);
+  for (const [x, y] of way) ctx.lineTo(x * TILE, y * TILE);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = f.carry && GOODS[f.carry] ? GOODS[f.carry].color : 'rgba(255,253,246,0.9)';
+  ctx.strokeStyle = P.ink; ctx.lineWidth = 0.9;
+  ctx.beginPath(); ctx.arc(ex * TILE, ey * TILE, 2.2, 0, 6.2832); ctx.fill(); ctx.stroke();
+  ctx.restore();
 }
 
 // The way a picked colonist will walk: a dashed line along their path and a pennant where it ends.

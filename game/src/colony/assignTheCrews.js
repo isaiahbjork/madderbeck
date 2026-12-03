@@ -16,6 +16,16 @@ export function assignTheCrews(state) {
     while (b.crew.length > b.want) { const id = b.crew.pop(); byId.get(id).job = null; }
   }
   for (const f of state.folk) if (f.job != null && !state.buildings.some((b) => b.uid === f.job && b.crew.includes(f.id))) f.job = null;
+  // a construction site always gets a pair of hands: the least needed workshop gives one up
+  const sites = state.buildings.filter((b) => b.built < 1).length;
+  let freeNow = state.folk.filter((f) => f.job == null && !f.ordered && !f.sick).length;
+  while (sites && freeNow < Math.min(2, sites)) {
+    const giver = state.buildings.filter((b) => b.built >= 1 && b.crew.length > 0).sort((a, b) => rank(b) - rank(a))[0];
+    if (!giver) break;
+    const f = byId.get(giver.crew.pop());
+    if (f) { f.job = null; f.now = null; }
+    freeNow++;
+  }
   const shops = state.buildings.filter((b) => b.built >= 1 && b.want > b.crew.length).sort((a, b) => rank(a) - rank(b));
   // first one hand for every workshop that wants any, in order of need; then fill the crews
   for (const pass of [1, Infinity]) {
@@ -33,7 +43,7 @@ export function assignTheCrews(state) {
 }
 
 // Keep one pair of hands free while anything stands half-built.
-function minimumHands(state) { return state.buildings.some((b) => b.built < 1) ? 1 : 0; }
+function minimumHands(state) { return Math.min(2, state.buildings.filter((b) => b.built < 1).length); }
 
 export function setCrewWanted(state, uid, n) {
   const b = state.buildings.find((x) => x.uid === uid);
