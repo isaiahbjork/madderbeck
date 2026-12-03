@@ -27,7 +27,7 @@ export function turnGoods(state, hours) {
     if (b.built < 1) continue;
     const d = b.def;
     // the beck's own works
-    if (d.cleans && !winter) water.filters[Math.min(water.R.length - 1, b.reach + 1)] *= 1 - d.cleans;
+    if (d.cleans && !winter && !state.flags.reedsDead) water.filters[Math.min(water.R.length - 1, b.reach + 1)] *= 1 - d.cleans;
     if (d.holds && b.reach >= 0) water.filters[Math.min(water.R.length - 1, b.reach + 1)] *= 1 - d.holds;
     if (d.sluice) {
       b.active = !night;
@@ -89,6 +89,7 @@ function workTheRecipe(state, b, hours) {
   }
   b.missing = null;
   b.active = true;
+  if (state.time.hour >= 20 || state.time.hour < 5) b.workedLate = true;
   b.work += (hours * b.present * mod(state, 'workRate')) / r.hours;
   if (d.pours) pour(state, b, d.pours, hours);
   if (d.burns) take(state, 'logs', d.burns.logs * hours);
@@ -110,6 +111,8 @@ function finishTheBatch(state, b) {
   const d = b.def;
   let out = { ...d.recipe.out };
   if (d.dye) out = { [b.makes || Object.keys(out)[0]]: 1 };
+  if (b.id === 'coppice' && state.flags.thinCoppice) out.logs = Math.max(1, Math.floor(out.logs / 2));
+  if (b.id === 'sheepfold' && state.flags.moth) out.wool = Math.max(1, Math.floor(out.wool / 2));
   if (b.id === 'brewhouse' && b.flag === 'tainted') { out.ale = 2; tell(state, 'warn', 'THE ALE CAME OUT SOUR · STAINED WATER IN THE MASH'); }
   if (b.id === 'well' && b.flag === 'tainted') {
     state.waterTaint = Math.min(1, (state.waterTaint || 0) * 0.7 + stainTotal(b.water) * 0.9);

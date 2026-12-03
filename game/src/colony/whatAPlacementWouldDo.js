@@ -52,7 +52,8 @@ export function ghostAt(state, def, tx, ty) {
       if (well) {
         const now = worstStainAhead(state.water, well.reach, 24);
         const after = worstStainAhead(state.water, well.reach, 24, { pour: { reach: can.reach, R: 0, B: 0, Y: 0, M: 0, ...def.pours } });
-        if (after - now > 0.03) lines.splice(1, 0, { tone: 'bad', text: `THE WELL, NEXT 24 H: ${Math.round(now * 100)}% STAIN → ${Math.round(after * 100)}%` });
+        const pct = (v) => Math.min(100, Math.round(v * 100));
+        if (after - now > 0.03) lines.splice(1, 0, { tone: 'bad', text: `THE WELL, NEXT 24 H: ${pct(now)}% STAIN → ${pct(after)}%` });
       }
     }
   }

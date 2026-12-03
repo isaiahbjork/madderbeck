@@ -165,7 +165,7 @@ function stageTheCover(game, params, night) {
   // what the last half hour made, still rising off the workshops
   const at = (id) => st.buildings.find((b) => b.id === id);
   st.pops = [];
-  if (at('woadvat')) st.pops.push({ x: at('woadvat').x + 1.5, y: at('woadvat').y - 0.2, text: '+1 WARRANT-PURPLE BOLT', tone: 'good', age: 0.25 });
+  if (at('woadvat') && params.get('pop') !== '0') st.pops.push({ x: at('woadvat').x + 1.5, y: at('woadvat').y - 0.2, text: '+1 WARRANT-PURPLE BOLT', tone: 'good', age: 0.25 });
   const cat = params.get('cat') || 'water';
   const tool = params.get('tool') || 'settlingpond';
   st.ui.buildOpen = params.get('menu') !== '0';
@@ -261,8 +261,28 @@ function stageTheLoss(game) {
 
 function stageTheEnd(st, won) {
   const day = st.time.totalDays + 1;
+  void day;
+  let sold = 0;
   st.over = won
-    ? { won: true, title: 'THE ROYAL WARRANT', cause: 'Madderbeck dyes for the crown: every goal of the charter met.', days: day, score: 2140, bolts: 64, timeline: st.warned.slice(-8).map((w) => ({ day: w.day, text: w.text })) }
+    ? {
+      won: true, title: 'THE ROYAL WARRANT', cause: 'Madderbeck dyes for the crown: all sixteen goals of the charter met in the first year.', days: 46, score: 2140, bolts: 64,
+      chartLabel: 'PURPLE BOLTS SOLD', folkAtMost: 10, folkLeft: 22,
+      chart: Array.from({ length: 46 }, (_, i) => {
+        const d = i + 1;
+        if (d >= 9 && d % 4 === 1) sold += d < 20 ? 1 : d < 33 ? 3 : 5;
+        return { day: d, value: Math.min(1, sold / 40), deaths: d === 15 ? 1 : 0 };
+      }),
+      timeline: [
+        { day: 3, text: 'The first madder-red bolt went on the barge' },
+        { day: 9, text: 'The woad vat, fed red water, dyed its first purple' },
+        { day: 11, text: 'Forecast: purple would reach the well in 9 hours' },
+        { day: 12, text: 'Dug a settling pond between the woad vat and the well' },
+        { day: 20, text: "The charter named Madderbeck a Dyers' Row" },
+        { day: 27, text: "Netherby's patience back to 80% after a night sluice" },
+        { day: 33, text: 'Guild Town: the pattern loft learned cold-vat blue' },
+        { day: 46, text: "Twelve warrant-purple bolts to the crown's purveyor" },
+      ],
+    }
     : {
       won: false, title: 'THE WELL RAN RED', cause: 'The madder vat stood above the well. Nine of sixteen took the flux; the last of the dyers died on day 19.', days: 19, score: 640, bolts: 28,
       timeline: st.warned.map((w) => ({ day: w.day, text: w.text })),

@@ -1,4 +1,4 @@
-// Twenty traits a colonist can carry. Each is a trade: it helps one thing and costs another.
+// Twenty-four traits a colonist can carry. Each is a trade: it helps one thing and costs another.
 // Mods apply to that one person. Rates, uses, priceMult, pourMult and fluxRisk multiply
 // (1 = no change); the *PerDay keys add that much a day to their 0..1 scale; stink and warmth
 // add whole steps (0 = no change).
@@ -44,4 +44,12 @@ export const TRAITS = [
     text: 'Forty years at the vats: work +15%, walks 20% slower.', mods: { workRate: 1.15, walkRate: 0.8 } },
   { id: 'colourEye', name: 'Colour Eye',
     text: 'Matches a shade by eye: repute +0.5 a day; fusses, work -10%.', mods: { reputePerDay: 0.005, workRate: 0.9 } },
+  { id: 'hearthCat', name: 'Hearth Cat',
+    text: 'Sits nearest the fire: warmth +1; slow to leave it, walks 15% slower.', mods: { warmth: 1, walkRate: 0.85 } },
+  { id: 'gossip', name: 'Gossip',
+    text: 'Carries tales: cheer +1 a day; carries them to Netherby, -1 a day.', mods: { cheerPerDay: 0.01, patiencePerDay: -0.01 } },
+  { id: 'hadItAsABairn', name: 'Had It as a Bairn',
+    text: 'Survived the flux young: 40% less flux; never strong since, work -10%.', mods: { fluxRisk: 0.6, workRate: 0.9 } },
+  { id: 'honestFace', name: 'Honest Face',
+    text: 'Netherby trusts the face: +0.5 a day; so does the barge, prices -5%.', mods: { patiencePerDay: 0.005, priceMult: 0.95 } },
 ];

@@ -16,6 +16,7 @@ import { welcomeFolk, freshDay, layPaths } from './foundTheColony.js';
 import { mapTheGround } from './folkWalkWhereTheyAreTold.js';
 import { agePops, tell } from './newsOfTheDay.js';
 import { almanac } from '../almanac/index.js';
+import { dangersStrike } from './dangersStrike.js';
 
 const STEP = 0.1;
 
@@ -61,6 +62,7 @@ function atDawn(state) {
   closeTheDay(state);
   weatherForTheDay(state.time, state.roll(), state.flags);
   tickTheFlags(state);
+  dangersStrike(state);
   debtsComeDue(state);
   if (state.time.season === 1 && (state.goods.bread || 0) > 30 && !state.buildings.some((b) => b.def.keeps && b.built >= 1)) {
     state.goods.bread = Math.floor(state.goods.bread * 0.95);

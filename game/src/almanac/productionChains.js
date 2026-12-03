@@ -1,4 +1,4 @@
-// The eleven production chains, step by step. Each step's `in` and `out` are the recipe (or crop
+// The twenty production chains, step by step. Each step's `in` and `out` are the recipe (or crop
 // yield) of that building in data/buildings.js, unchanged. A step with `water` is a vat fed that
 // colour from upstream: same recipe in, but the mixed bolt out (red water + woad vat = purple).
 // Tenters and the cloth hall pass bolts through; the staithe turns a bolt into its price in coin.
@@ -88,4 +88,73 @@ export const CHAINS = [
       { building: 'staithe', in: { boltPurple: 1 }, out: { coin: 26 } },
     ],
     note: 'The barge calls every 4 days and will not tie up in fouled water.' },
+  { id: 'purpleFromBlueWater', name: 'Purple from Blue Water',
+    steps: [
+      { building: 'woadplot', in: {}, out: { woad: 8 } },
+      { building: 'woadvat', in: { cloth: 1, woad: 1, lye: 0.5 }, out: { boltBlue: 1 } },
+      { building: 'madderplot', in: {}, out: { madder: 8 } },
+      { building: 'maddervat', water: 'B', in: { cloth: 1, madder: 1, logs: 0.5 }, out: { boltPurple: 1 } },
+    ],
+    note: 'The madder vat drinks the blue the weld kettle wants for green.' },
+  { id: 'greenOverYellowWater', name: 'Green over Yellow Water',
+    steps: [
+      { building: 'weldplot', in: {}, out: { weld: 8 } },
+      { building: 'weldkettle', in: { cloth: 1, weld: 1, logs: 0.5 }, out: { boltYellow: 1 } },
+      { building: 'woadplot', in: {}, out: { woad: 8 } },
+      { building: 'woadvat', water: 'Y', in: { cloth: 1, woad: 1, lye: 0.5 }, out: { boltGreen: 1 } },
+    ],
+    note: 'Takes the yellow a madder vat would turn marigold, and the lye the wash wants.' },
+  { id: 'marigoldFromTheMadder', name: 'Marigold from the Madder',
+    steps: [
+      { building: 'weldplot', in: {}, out: { weld: 8 } },
+      { building: 'weldkettle', in: { cloth: 1, weld: 1, logs: 0.5 }, out: { boltYellow: 1 } },
+      { building: 'madderplot', in: {}, out: { madder: 8 } },
+      { building: 'maddervat', water: 'Y', in: { cloth: 1, madder: 1, logs: 0.5 }, out: { boltOrange: 1 } },
+    ],
+    note: 'Yellow water into madder fetches 15; the same water into woad fetches 18.' },
+  { id: 'fulledCloth', name: 'Fulled Cloth',
+    steps: [
+      { building: 'spinnery', in: { wool: 1 }, out: { yarn: 1 } },
+      { building: 'loomhouse', in: { yarn: 2 }, out: { cloth: 1 } },
+      { building: 'fullingmill', in: { cloth: 2 }, out: { cloth: 2 } },
+      { building: 'maddervat', in: { cloth: 1, madder: 1, logs: 0.5 }, out: { boltRed: 1 } },
+      { building: 'staithe', in: { boltRed: 1 }, out: { coin: 10 } },
+    ],
+    note: 'Sells half as much again, but the wheel wants clear water and a full beck.' },
+  { id: 'fastColour', name: 'Fast Colour',
+    steps: [
+      { building: 'loomhouse', in: { yarn: 2 }, out: { cloth: 1 } },
+      { building: 'mordantshed', in: { cloth: 1, alum: 1 }, out: { cloth: 1 } },
+      { building: 'woadvat', in: { cloth: 1, woad: 1, lye: 0.5 }, out: { boltBlue: 1 } },
+      { building: 'staithe', in: { boltBlue: 1 }, out: { coin: 12 } },
+    ],
+    note: 'A hand off the vats for every batch; skip it and rain at the fair costs repute.' },
+  { id: 'aleToCheer', name: 'Ale to Cheer',
+    steps: [
+      { building: 'coppice', in: {}, out: { logs: 2 } },
+      { building: 'brewhouse', in: { grain: 3, logs: 0.5 }, out: { ale: 4 } },
+      { building: 'alehouse', in: { ale: 1 }, out: {} },
+    ],
+    note: 'Cheer for all within 8 tiles, but every mug is one not drunk at a red well.' },
+  { id: 'lyeForTheWashHouse', name: 'Lye for the Wash House',
+    steps: [
+      { building: 'coppice', in: {}, out: { logs: 2 } },
+      { building: 'ashburner', in: { logs: 1 }, out: { lye: 2 } },
+      { building: 'bathhouse', in: { lye: 1 }, out: {} },
+    ],
+    note: "Halves the flux, but burns the woad vat's lye and its suds muddy the beck." },
+  { id: 'rainToClearWater', name: 'Rain to Clear Water',
+    steps: [
+      { building: 'alumpit', in: {}, out: { stone: 2, alum: 1 } },
+      { building: 'cistern', in: { water: 40 }, out: { water: 40 } },
+    ],
+    note: 'Its 12 stone are a wall not raised; it fills only in rain, spate and snow.' },
+  { id: 'stoneAndAlum', name: 'Stone and Alum',
+    steps: [
+      { building: 'alumpit', in: {}, out: { alum: 1, stone: 2 } },
+      { building: 'mordantshed', in: { cloth: 1, alum: 1 }, out: { cloth: 1 } },
+      { building: 'weldkettle', in: { cloth: 1, weld: 1, logs: 0.5 }, out: { boltYellow: 1 } },
+      { building: 'tenterground', in: { boltYellow: 1 }, out: { boltYellow: 1 } },
+    ],
+    note: 'Two diggers on the scar: the walls want its stone, the shed its alum.' },
 ];

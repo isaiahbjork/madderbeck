@@ -17,7 +17,7 @@ export const FIRST_HAMLET = [
   ['clothhall', 26, 6], ['maddervat', 14, 7], ['madderplot', 18, 6], ['well', 29, 9],
   ['bridge', 26, 12], ['cot', 14, 18], ['cot', 17, 18], ['cot', 14, 21], ['bakehouse', 20, 19],
   ['grainplot', 24, 18], ['kaleyard', 28, 18], ['sheepfold', 9, 17], ['spinnery', 18, 22],
-  ['loomhouse', 22, 22], ['coppice', 7, 21], ['sawpit', 10, 21], ['cot', 11, 24], ['stackyard', 26, 21], ['staithe', 32, 16],
+  ['loomhouse', 22, 22], ['coppice', 7, 21], ['sawpit', 10, 21], ['cot', 11, 24], ['cot', 17, 24], ['stackyard', 26, 21], ['staithe', 32, 16],
 ];
 
 const FIRST_TRADES = ['dyer', 'farmer', 'baker', 'spinner', 'weaver', 'shepherd', 'woodcutter', 'hauler', 'farmer', 'dyer'];
@@ -52,7 +52,7 @@ export function newColony(seed = 7) {
   };
   for (const [id, x, y] of FIRST_HAMLET) raise(state, id, x, y, 1);
   layPaths(state);
-  for (let i = 0; i < 9; i++) welcomeFolk(state, FIRST_TRADES[i]);
+  for (let i = 0; i < 10; i++) welcomeFolk(state, FIRST_TRADES[i]);
   state.charter.goals = almanac.charter.map((g) => ({ id: g.id, tier: g.tier, text: g.text, done: false, progress: '' }));
   mapTheGround(state);
   assignTheCrews(state);

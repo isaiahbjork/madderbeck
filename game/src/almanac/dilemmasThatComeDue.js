@@ -1,4 +1,4 @@
-// Twenty-four choices that come due. Every card sets a tempting option (something now, and a debt
+// Thirty-six choices that come due. Every card sets a tempting option (something now, and a debt
 // that lands days later, shown on the dock as LATER, DAY +n) against a safe one that costs today.
 // `when` is a contract test: a card can only be drawn while every key in it holds
 // (`day` means this day of the year or later; `season` means that season).
@@ -316,6 +316,176 @@ export const DILEMMAS = [
         later: 'LATER, DAY +10: 6 purple bolts owed to the crown' },
       { label: 'Decline the crown', now: '-5 repute: the crown notes it',
         fx: [{ repute: -0.05 }], later: null },
+    ],
+  },
+
+  // ---------------------------------------------------------------- spring, again: strangers and lambing
+  {
+    id: 'aDyerOffTheCoastRoad', title: 'A Dyer Off the Coast Road', who: 'Mab, a coast dyer',
+    body: "A ragged dyer from the salt marshes says she sets woad cold, no fire under the vat. Feed her and she'll show you. Coast vats stink.",
+    when: { season: 0, built: { woadvat: 1 } },
+    options: [
+      { label: 'Take Mab in', now: '+1 folk, and a cold vat saves 8 logs',
+        fx: [{ folk: 1 }, { give: { logs: 8 } },
+          comesDue(6, 'the cold vat sours and Mab tips it in the beck', [{ pour: { B: 0.5 }, hours: 6 }, { patience: -0.1 }])],
+        later: 'LATER, DAY +6: sour vat tipped, Netherby -10' },
+      { label: 'Feed her, send her on', now: '-6 bread for the road',
+        fx: [{ take: { bread: 6 } }], later: null },
+    ],
+  },
+  {
+    id: 'floodTheLowMeadow', title: 'Flood the Low Meadow', who: 'Varley, bargemaster',
+    body: 'Varley wants barge rope. Let the spate over the low meadow and the hemp rets in a week: 30 coin. The barley is sown on that meadow.',
+    when: { season: 0, built: { staithe: 1, grainplot: 1 } },
+    options: [
+      { label: 'Flood the meadow', now: '+30 coin for retted rope',
+        fx: [{ give: { coin: 30 } }, { pour: { M: 0.3 }, hours: 6 },
+          comesDue(5, 'drowned barley, and rot-stink at Netherby', [{ take: { grain: 15 } }, { patience: -0.08 }])],
+        later: 'LATER, DAY +5: drowned barley -15, Netherby -8' },
+      { label: 'Ret it in a dug pit', now: '+12 coin, -6 cheer: a stinking dig',
+        fx: [{ give: { coin: 12 } }, { cheer: -0.06 }], later: null },
+    ],
+  },
+  {
+    id: 'aCoughingEwe', title: 'A Coughing Ewe', who: 'Dag, shepherd',
+    body: "One ewe stands apart from the fold, coughing. Cull her and lose her fleece. Keep her and hope it's only the damp. Lambing's a week off.",
+    when: { season: 0, built: { sheepfold: 1 } },
+    options: [
+      { label: 'Keep her in the fold', now: '+2 fleece from her, 0 ewes lost',
+        fx: [{ give: { wool: 2 } },
+          comesDue(6, 'the cough goes through the flock', [{ flag: 'moth', days: 6 }, { take: { wool: 6 } }])],
+        later: 'LATER, DAY +6: sick flock, fleece halved 6 days' },
+      { label: 'Cull her today', now: '-2 fleece, -3 cheer: Dag liked that ewe',
+        fx: [{ take: { wool: 2 } }, { cheer: -0.03 }], later: null },
+    ],
+  },
+
+  // ---------------------------------------------------------------- summer, again: thirst and weddings
+  {
+    id: 'purpleBeforeLammas', title: 'Purple Before Lammas', who: 'Daubney, purveyor',
+    body: 'Daubney wants 3 purple bolts for Lammas, six days off, and pays 36 coin today for the promise. Rushed purple comes out thin.',
+    when: { season: 1, tier: 1, built: { maddervat: 1, woadvat: 1 } },
+    options: [
+      { label: 'Promise them for Lammas', now: '+36 coin today',
+        fx: [{ give: { coin: 36 } },
+          comesDue(6, 'Daubney takes 3 rushed purple, thin in colour', [{ take: { boltPurple: 3 } }, { repute: -0.06 }])],
+        later: 'LATER, DAY +6: 3 purple owed, -6 repute' },
+      { label: 'Promise them for Michaelmas', now: '+12 coin, -3 repute: the crown hates waiting',
+        fx: [{ give: { coin: 12 } }, { repute: -0.03 },
+          comesDue(14, 'Daubney takes 3 purple, dyed at leisure', [{ take: { boltPurple: 3 } }])],
+        later: 'LATER, DAY +14: 3 purple owed, no rush' },
+    ],
+  },
+  {
+    id: 'netherbysWellRunsDry', title: "Netherby's Well Runs Dry", who: 'Grice of Netherby',
+    body: "Netherby's well is down to mud. Grice asks to fill their barrels at our bank well for a week. Ours draws low enough already.",
+    when: { season: 1, day: 14, built: { well: 1 } },
+    options: [
+      { label: 'Lend them the well', now: '+20 Netherby patience, -6 water today',
+        fx: [{ patience: 0.2 }, { take: { water: 6 } },
+          comesDue(4, 'our own well drawn down to the mud', [{ take: { water: 12 } }, { sick: 1 }])],
+        later: 'LATER, DAY +4: well dregs, -12 water, 1 sick' },
+      { label: 'Send ale instead', now: '-8 ale, +8 Netherby patience',
+        fx: [{ take: { ale: 8 } }, { patience: 0.08 }], later: null },
+      { label: 'Bar the well', now: '-12 patience: Grice keeps a list',
+        fx: [{ patience: -0.12 }], later: null },
+    ],
+  },
+  {
+    id: 'aWeddingInTheRow', title: 'A Wedding in the Row', who: 'Ebba, baker',
+    body: 'Colm the weaver and Sib the dyer are to wed on Saturday. The Row wants a feast. Varley would bring the ale up on credit.',
+    when: { season: 1, pop: 10 },
+    options: [
+      { label: "Feast on the barge's credit", now: '+15 cheer: the Row dances till dawn',
+        fx: [{ cheer: 0.15 }, comesDue(8, "Varley's bill for the wedding ale", [{ take: { coin: 30 } }])],
+        later: 'LATER, DAY +8: the ale bill, -30 coin' },
+      { label: 'Feast from our own stores', now: '-16 bread, -6 ale, +8 cheer',
+        fx: [{ take: { bread: 16, ale: 6 } }, { cheer: 0.08 }], later: null },
+      { label: 'A quiet blessing', now: '-4 cheer: a wedding with no fiddler',
+        fx: [{ cheer: -0.04 }], later: null },
+    ],
+  },
+
+  // ---------------------------------------------------------------- autumn, again: secrets and boundaries
+  {
+    id: 'theApprenticesQuestion', title: "The Apprentice's Question", who: 'Jory, apprentice',
+    body: "Jory wants the pattern loft's book: cold-vat blue, the deep madder. Jory's mother lives in Netherby, and Netherby has a dyer.",
+    when: { season: 2, built: { patternloft: 1 } },
+    options: [
+      { label: 'Teach Jory everything', now: '+6 cheer, +5 repute: keen hands at the vat',
+        fx: [{ cheer: 0.06 }, { repute: 0.05 },
+          comesDue(10, 'Jory takes the book to the Netherby dyer', [{ folk: -1 }, { flag: 'halfPrices', days: 3 }])],
+        later: 'LATER, DAY +10: Jory leaves, half prices 3 days' },
+      { label: 'Keep the loft locked', now: "-5 cheer: the Row takes Jory's side",
+        fx: [{ cheer: -0.05 }], later: null },
+    ],
+  },
+  {
+    id: 'theMarchStoneWalks', title: 'The March Stone Walks', who: 'Hild, reeve',
+    body: 'The march stone on the low meadow has moved ten yards toward us overnight. Grice swears it has stood there since his grandfather.',
+    when: { season: 2, day: 26, built: { grainplot: 1 } },
+    options: [
+      { label: 'Shift it back by night', now: '+8 barley: our strip is ours again',
+        fx: [{ give: { grain: 8 } }, comesDue(3, 'Netherby finds the stone moved back', [{ patience: -0.15 }])],
+        later: 'LATER, DAY +3: Netherby finds out, -15 patience' },
+      { label: 'Take it to the manor court', now: "-15 coin for the steward's ruling",
+        fx: [{ take: { coin: 15 } }], later: null },
+      { label: 'Let the stone lie', now: '-8 barley, +5 Netherby patience',
+        fx: [{ take: { grain: 8 } }, { patience: 0.05 }], later: null },
+    ],
+  },
+  {
+    id: 'smokeOrSaltTheTrout', title: 'Smoke or Salt the Trout', who: 'Piers, fisher',
+    body: 'The autumn trout want keeping till spring. Salt costs dear off the barge. Smoke over green alder costs nothing, and keeps. Mostly.',
+    when: { season: 2, built: { fishweir: 1 } },
+    options: [
+      { label: 'Smoke it over alder', now: '+10 trout kept, -3 logs',
+        fx: [{ give: { fish: 10 } }, { take: { logs: 3 } },
+          comesDue(9, 'half-smoked trout turns in the larder', [{ sick: 2 }, { take: { fish: 6 } }])],
+        later: 'LATER, DAY +9: bad trout, 2 sick, -6 trout' },
+      { label: 'Buy salt off the barge', now: '-16 coin for salt, +8 trout kept',
+        fx: [{ take: { coin: 16 } }, { give: { fish: 8 } }], later: null },
+    ],
+  },
+
+  // ---------------------------------------------------------------- winter, again: short days, short weight
+  {
+    id: 'firesOnTheSabbath', title: 'Fires on the Sabbath', who: 'Tansy, dyer',
+    body: 'The barge comes Monday and the vats are three bolts behind. Light the fires on the Sabbath? Parson Thwaite can hear a paddle stir.',
+    when: { season: 3, built: { maddervat: 1, staithe: 1 }, stock: { cloth: 3, madder: 3 } },
+    options: [
+      { label: 'Light the fires', now: "+3 red bolts for Monday's barge",
+        fx: [{ take: { cloth: 3, madder: 3 } }, { give: { boltRed: 3 } },
+          comesDue(3, 'Parson Thwaite preaches at us by name', [{ cheer: -0.1 }, { patience: -0.06 }])],
+        later: 'LATER, DAY +3: a sermon by name, -10 cheer' },
+      { label: 'Keep the Sabbath', now: 'Vats idle 1 day, +4 cheer from the rest',
+        fx: [{ flag: 'vatsIdle', days: 1 }, { cheer: 0.04 }], later: null },
+    ],
+  },
+  {
+    id: 'theWoolMerchantsScales', title: "The Wool Merchant's Scales", who: 'Mossop, wool man',
+    body: 'Mossop has 20 fleece for 20 coin, weighed on his own scales. Our beam would weigh it too, and Mossop takes offence easily.',
+    when: { season: 3, built: { spinnery: 1 } },
+    options: [
+      { label: 'Take his weight', now: '+20 fleece for 20 coin',
+        fx: [{ take: { coin: 20 } }, { give: { wool: 20 } },
+          comesDue(3, 'weighed again: 6 fleece short, and damp', [{ take: { wool: 6 } }, { flag: 'moth', days: 4 }])],
+        later: 'LATER, DAY +3: 6 short and damp, moth 4 days' },
+      { label: 'Weigh it on our beam', now: '+12 fleece for 14 coin, and a sulk',
+        fx: [{ take: { coin: 14 } }, { give: { wool: 12 } }], later: null },
+    ],
+  },
+  {
+    id: 'blueInTheMadderVat', title: 'Blue in the Madder Vat', who: 'Sib, dyer',
+    body: "Ice split the intake board and the madder vat drank woad water all night. It's dyeing purple, by mistake. Netherby drinks both.",
+    when: { season: 3, built: { maddervat: 1, woadvat: 1 }, stock: { cloth: 2, madder: 2 } },
+    options: [
+      { label: "Run it while it's purple", now: '+2 purple bolts from the wrong water',
+        fx: [{ take: { cloth: 2, madder: 2 } }, { give: { boltPurple: 2 } }, { pour: { R: 0.4, B: 0.3 }, hours: 6 },
+          comesDue(2, "purple water at Netherby's pump", [{ patience: -0.15 }])],
+        later: 'LATER, DAY +2: purple at the pump, Netherby -15' },
+      { label: 'Drain it, mend the board', now: '-2 madder, -4 planks, vats idle 1 day',
+        fx: [{ take: { madder: 2, planks: 4 } }, { flag: 'vatsIdle', days: 1 }], later: null },
     ],
   },
 ];

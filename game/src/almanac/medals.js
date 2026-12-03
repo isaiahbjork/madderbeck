@@ -1,4 +1,4 @@
-// Thirty-six medals for the end-of-run book. Each `test` is a contract test (all keys must hold).
+// Forty-eight medals for the end-of-run book. Each `test` is a contract test (all keys must hold).
 
 const SIX_COLOURS = { boltRed: 1, boltBlue: 1, boltYellow: 1, boltGreen: 1, boltOrange: 1, boltPurple: 1 };
 
@@ -45,4 +45,17 @@ export const MEDALS = [
   { id: 'threeColoursBubbling', name: 'Three Colours Bubbling', text: 'A madder vat, a woad vat and a weld kettle', test: { built: { maddervat: 1, woadvat: 1, weldkettle: 1 } } },
   { id: 'reedWarden', name: 'Reed Warden', text: 'Plant 3 reed beds', test: { built: { reedbed: 3 } } },
   { id: 'nightWork', name: 'Night Work', text: 'Build a night sluice', test: { built: { sluice: 1 } } },
+  // deeper in
+  { id: 'redToTheElbow', name: 'Red to the Elbow', text: 'Sell 30 madder-red bolts', test: { sold: { boltRed: 30 } } },
+  { id: 'blueMurder', name: 'Blue Murder', text: 'Sell 30 woad-blue bolts', test: { sold: { boltBlue: 30 } } },
+  { id: 'greenAndPleasant', name: 'Green and Pleasant', text: 'Sell 20 beck-green bolts', test: { sold: { boltGreen: 20 } } },
+  { id: 'aFieldOfMarigolds', name: 'A Field of Marigolds', text: 'Sell 20 marigold bolts', test: { sold: { boltOrange: 20 } } },
+  { id: 'twoHundredBolts', name: 'Two Hundred Bolts', text: 'Sell 200 bolts', test: { soldAny: 200 } },
+  { id: 'theStrongroom', name: 'The Strongroom', text: 'Hold 500 coin', test: { coin: 500 } },
+  { id: 'aCellarOfAle', name: 'A Cellar of Ale', text: 'Lay by 30 small ale', test: { stock: { ale: 30 } } },
+  { id: 'clearInTheSpate', name: 'Clear in the Spate', text: 'Beck clear 6 days running in spring', test: { season: 0, clearDays: 6 } },
+  { id: 'clearUnderTheIce', name: 'Clear Under the Ice', text: 'Beck clear 6 days running in winter', test: { season: 3, clearDays: 6 } },
+  { id: 'fulledAndFast', name: 'Fulled and Fast', text: 'A fulling mill and an alum mordant shed', test: { built: { fullingmill: 1, mordantshed: 1 } } },
+  { id: 'cleanHands', name: 'Clean Hands', text: 'A wash house and an herb infirmary', test: { built: { bathhouse: 1, infirmary: 1 } } },
+  { id: 'likedOnBothBanks', name: 'Liked on Both Banks', text: 'Repute and Netherby patience both at 80', test: { repute: 0.8, patience: 0.8 } },
 ];

@@ -1,5 +1,5 @@
 // The almanac: every content table in one object for `game.data.almanac`, and the counts the
-// title card and the books quote ("40 buildings, 11 chains, 24 dilemmas...").
+// title card and the books quote ("40 buildings, 20 chains, 36 dilemmas...").
 //
 // Effect words used throughout (docs/CONTRACT.md, "Content tables"):
 //   mods  MULTIPLIERS (1 = no change, kept within 0.3..2.0): workRate walkRate buildRate growRate

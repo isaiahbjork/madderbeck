@@ -10,9 +10,11 @@ import { mod, traitMod } from './effectsEdictsAndDebts.js';
 import { tell } from './newsOfTheDay.js';
 import { T } from '../world/tiles.js';
 
-const isNight = (h) => h >= 21 || h < 5;
+let curfew = false;
+const isNight = (h) => h >= (curfew ? 19 : 21) || h < 5;
 
 export function folkLiveTheirHours(state, hours) {
+  curfew = !!state.flags.curfew;
   for (const b of state.buildings) b.present = 0;
   for (const f of state.folk) {
     if (!f.now) decide(state, f);
@@ -31,6 +33,10 @@ function decide(state, f) {
   if (f.sick && n.water < 0.25) {
     const src = whereToDrink(state, f);
     return go(f, 'drink', src.b, src.at, src.task, 'drink', 0.4, src.kind);
+  }
+  if (f.sick && n.food < 0.3 && foodInStore(state) >= 1) {
+    const hub = nearestHub(state, f);
+    if (hub) return go(f, 'eat', hub, doorstep(hub), 'EATING', 'eat', 0.6);
   }
   if (f.sick) {
     const ward = state.buildings.find((b) => b.def.heals && b.built >= 1) || home;

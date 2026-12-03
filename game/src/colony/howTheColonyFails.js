@@ -10,7 +10,7 @@ export function folkMayDie(state) {
     let cause = null;
     if (f.sick && f.sickHours > 60 && (f.needs.food < 0.15 || f.needs.water < 0.15)) cause = 'the flux';
     else if (f.needs.food <= 0.001) f.starving = (f.starving || 0) + 1; else f.starving = 0;
-    if (!cause && f.starving > 24) cause = 'hunger';
+    if (!cause && f.starving > 40) cause = 'hunger';
     if (!cause && f.needs.warmth <= 0.001) f.freezing = (f.freezing || 0) + 1; else if (!cause) f.freezing = 0;
     if (!cause && f.freezing > 18) cause = 'the cold';
     if (cause) dead.push([f, cause]);

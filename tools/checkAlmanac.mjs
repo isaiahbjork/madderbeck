@@ -24,8 +24,12 @@ const TESTS = ['pop', 'sold', 'soldAny', 'clearDays', 'built', 'coin', 'stock', 
 const STAINS = ['R', 'B', 'Y', 'M'];
 const BOLTS = Object.keys(GOODS).filter((g) => GOODS[g].group === 'bolt');
 
-// ---- what a vat makes when fed coloured water
-const MIXED_BOLT = { woadvat: { R: 'boltPurple' }, maddervat: { B: 'boltPurple' }, weldkettle: { B: 'boltGreen', R: 'boltOrange' } };
+// ---- what a vat makes when fed coloured water (beck/coloursMixInTheVat.js: RB purple, BY green, RY marigold)
+const MIXED_BOLT = {
+  woadvat: { R: 'boltPurple', Y: 'boltGreen' },
+  maddervat: { B: 'boltPurple', Y: 'boltOrange' },
+  weldkettle: { B: 'boltGreen', R: 'boltOrange' },
+};
 
 const problems = [];
 const fail = (where, what) => problems.push(`${where}: ${what}`);
@@ -157,7 +161,7 @@ function checkOps(where, fx, { insideDebt = false } = {}) {
 }
 
 // ---------------------------------------------------------------- counts
-const WANT = { dilemmas: 24, edicts: 12, dangers: 12, traits: 20, goals: 16, medals: 36, studies: 12, folk: 48, chains: 11 };
+const WANT = { dilemmas: 36, edicts: 12, dangers: 12, traits: 24, goals: 16, medals: 48, studies: 12, folk: 48, chains: 20 };
 for (const [k, n] of Object.entries(WANT)) if (COUNTS[k] !== n) fail('COUNTS', `${k} is ${COUNTS[k]}, want ${n}`);
 if (almanac.seasons.length !== 4) fail('seasons', `has ${almanac.seasons.length}, want 4`);
 if (almanac.sayings.length !== 12) fail('sayings', `has ${almanac.sayings.length}, want 12`);

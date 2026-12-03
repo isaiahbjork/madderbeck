@@ -2,7 +2,7 @@
 // left over build, and then haul. Food and water are crewed first, then cloth, then dye.
 import { TRADE_FOR } from './whatEachWorkshopAsks.js';
 
-const FIRST = ['well', 'bakehouse', 'grainplot', 'kaleyard', 'fishweir', 'coppice', 'sheepfold', 'maddervat', 'madderplot', 'spinnery', 'loomhouse',
+const FIRST = ['well', 'bakehouse', 'grainplot', 'kaleyard', 'fishweir', 'sheepfold', 'spinnery', 'loomhouse', 'maddervat', 'madderplot', 'coppice',
   'woadvat', 'woadplot', 'weldkettle', 'weldplot', 'staithe', 'sawpit', 'alumpit', 'ashburner', 'brewhouse'];
 
 function rank(b) { const i = FIRST.indexOf(b.id); return i < 0 ? FIRST.length : i; }
