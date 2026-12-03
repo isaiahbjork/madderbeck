@@ -28,7 +28,7 @@ export function needsWearDown(state, f, hours) {
   if (f.sick) {
     f.sickHours += hours;
     const healer = state.buildings.find((b) => b.def.heals && b.built >= 1 && b.present > 0);
-    const mends = healer ? 36 : 84;
+    const mends = healer ? 30 : 60;
     if (f.sickHours >= mends) { f.sick = false; f.sickHours = 0; tell(state, 'good', `${f.name} IS UP AND ABOUT AGAIN`); }
   }
 }
