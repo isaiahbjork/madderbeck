@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Books gallery</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../game/style/tokens.css">
+<link rel="stylesheet" href="../../game/style/books.css">
+<style>
+  html, body { margin: 0; background: #888; }
+  #frame { position: absolute; left: 0; top: 0; width: 768px; height: 480px; overflow: hidden; background: #c3cf9a; }
+</style>
+</head>
+<body>
+<div id="frame"><div id="books"></div></div>
+<script type="module">
+  import { makeFixtureGame } from './books-fixture.js';
+  import { mountBooks, refreshBooks } from '../../game/src/books/openTheBooks.js';
+  const panel = new URLSearchParams(location.search).get('panel') || 'ledger';
+  const game = makeFixtureGame(panel);
+  // ?bare=1: the sim and the content tables have not filled anything in yet; every book must still open.
+  if (new URLSearchParams(location.search).get('bare')) {
+    game.data.almanac = undefined;
+    game.art = {};
+    const s = game.state;
+    for (const k of ['ledger', 'debts', 'forecast', 'charter', 'edicts', 'medals', 'pop', 'goods']) delete s[k];
+    s.folk = [];
+    if (s.over) s.over = { won: s.over.won };
+  }
+  mountBooks(game);
+  const tick = () => { refreshBooks(game); requestAnimationFrame(tick); };
+  tick();
+</script>
+</body>
+</html>

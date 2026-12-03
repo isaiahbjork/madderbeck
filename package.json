@@ -1,0 +1,7 @@
+{
+  "name": "madderbeck",
+  "private": true,
+  "type": "module",
+  "description": "Madderbeck: a dyers' colony on one river. Whatever you pour in upstream, they drink below.",
+  "license": "MIT"
+}

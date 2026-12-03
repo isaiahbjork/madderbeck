@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>rooms-b gallery</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #c3cf9a; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { P, TILE } from '../../game/src/art/kit.js';
+import { BUILDING } from '../../game/src/data/buildings.js';
+
+const IDS = ['maddervat', 'woadvat', 'weldkettle', 'mordantshed', 'patternloft', 'scourhouse', 'spinnery', 'loomhouse', 'fullingmill'];
+const mods = {};
+for (const id of IDS) mods[id] = await import(`../../game/src/buildings/${id}.js`);
+
+const q = new URLSearchParams(location.search);
+const big = q.get('big') || 'a';
+const BIG = {
+  a: [['maddervat', {}], ['woadvat', {}], ['weldkettle', {}], ['mordantshed', {}]],
+  b: [['patternloft', {}], ['scourhouse', { water: { R: 0.5 } }], ['spinnery', {}], ['loomhouse', { work: 0.6 }]],
+  c: [['fullingmill', {}], ['fullingmill', { beckSide: 'e' }], ['woadvat', { makes: 'boltPurple' }], ['weldkettle', { makes: 'boltGreen' }]],
+}[big];
+
+const VARIANTS = [
+  ['woadvat', { makes: 'boltPurple' }, 'woad +red = purple'],
+  ['weldkettle', { makes: 'boltGreen' }, 'weld +blue = green'],
+  ['weldkettle', { makes: 'boltOrange' }, 'weld +red = orange'],
+  ['maddervat', { active: false }, 'madder idle'],
+  ['woadvat', { active: false }, 'woad idle'],
+  ['loomhouse', { active: false, work: 0 }, 'loom idle, work 0'],
+  ['fullingmill', { active: false, beckSide: 'e' }, 'mill idle, beck e'],
+  ['scourhouse', { water: { B: 0.6 } }, 'scour, blue water'],
+  ['spinnery', { active: false }, 'spinnery idle'],
+];
+
+const cv = document.getElementById('c');
+const W = 768, H = 480;
+cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const ctx = cv.getContext('2d');
+
+function inst(id, extra) {
+  const def = BUILDING[id];
+  return { uid: 1, id, def, x: 0, y: 0, w: def.w, h: def.h, built: 1, active: true, work: 0.5, crew: [], water: null, makes: null, ...extra };
+}
+
+function put(id, extra, x, y, s, label, t) {
+  const b = inst(id, extra);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  mods[id].draw(ctx, b, { season: 1, hour: 12, night: 0, t });
+  ctx.restore();
+  ctx.fillStyle = P.ink; ctx.font = `bold ${s > 2 ? 12 : 9}px system-ui, sans-serif`;
+  ctx.fillText(label || BUILDING[id].name, x, y + b.h * TILE * s + (s > 2 ? 16 : 11));
+  return b.w * TILE * s;
+}
+
+// ?scene=1: the rooms with their crews at work, as they will sit on the cover.
+const { drawFolk } = await import('../../game/src/folk/drawFolk.js');
+const CREW = {
+  maddervat: [['madder dyer', 'stir', 1, 30, 26]],
+  woadvat: [['woad dyer', 'stir', 1, 32, 36]],
+  weldkettle: [['weld dyer', 'stir', 1, 28, 18]],
+  mordantshed: [['dyer', 'stir', 3, 20, 26]],
+  patternloft: [['dyer', 'idle', 3, 12, 25]],
+  scourhouse: [['scourer', 'stir', 3, 20, 22]],
+  spinnery: [['spinner', 'spin', 3, 14.5, 25], ['spinner', 'spin', 3, 35, 25]],
+  loomhouse: [['weaver', 'weave', 3, 12.5, 37], ['weaver', 'weave', 3, 35.5, 37]],
+  fullingmill: [['fuller', 'idle', 3, 34.5, 41]],
+};
+function scene(t) {
+  let x = 12, k = 0;
+  const row = (y, s, ids) => {
+    x = 12;
+    for (const id of ids) {
+      const b = inst(id, {});
+      put(id, {}, x, y, s, BUILDING[id].name, t);
+      for (const [trade, pose, dir, fx, fy] of CREW[id] || []) {
+        ctx.save(); ctx.translate(x + fx * s, y + fy * s); ctx.scale(s, s);
+        drawFolk(ctx, { id: k++, trade, pose, dir, carry: null }, { t });
+        ctx.restore();
+      }
+      x += b.w * TILE * s + 14;
+    }
+  };
+  row(10, 1.5, IDS);
+  const out = [['carry', 'boltPurple'], ['carry', 'boltRed'], ['haul', null], ['walk', null], ['chop', null], ['dig', null], ['reap', null], ['fish', null], ['sleep', null], ['cheer', null]];
+  out.forEach(([pose, carry], i) => {
+    ctx.save(); ctx.translate(24 + i * 40, 150); ctx.scale(1.5, 1.5);
+    drawFolk(ctx, { id: 50 + i, trade: ['madder dyer', 'woad dyer', 'hauler', 'weaver', 'woodcutter', 'farmer', 'farmer', 'fisher', 'builder', 'weaver'][i], pose, dir: i % 4, carry, selected: i === 3 }, { t });
+    ctx.restore();
+  });
+  row(176, 3, (q.get('scene') === '2' ? ['woadvat', 'mordantshed', 'weldkettle'] : ['fullingmill', 'maddervat', 'loomhouse']));
+  // a front-facing line-up of every trade at the cover scale
+  const trades = ['madder dyer', 'woad dyer', 'weld dyer', 'dyer', 'weaver', 'spinner', 'farmer', 'builder', 'hauler', 'fisher', 'woodcutter', 'baker', 'healer', 'clerk'];
+  trades.forEach((tr, i) => {
+    ctx.save(); ctx.translate(500 + (i % 7) * 36, 220 + Math.floor(i / 7) * 40); ctx.scale(2, 2);
+    drawFolk(ctx, { id: 80 + i, trade: tr, pose: 'idle', dir: 0 }, { t });
+    ctx.restore();
+  });
+}
+
+function frame(ms) {
+  const t = ms / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = P.meadow[1]; ctx.fillRect(0, 0, W, H);
+  if (q.get('scene')) { scene(t); requestAnimationFrame(frame); return; }
+  let x = 12;
+  for (const id of IDS) x += put(id, {}, x, 10, 1.5, BUILDING[id].name, t) + 12;
+  x = 12;
+  for (const [id, ex, label] of VARIANTS) x += put(id, ex, x, 112, 1.5, label, t) + 12;
+  x = 12;
+  for (const [id, ex] of BIG) x += put(id, ex, x, 214, 3, BUILDING[id].name + (ex.makes ? ' / ' + ex.makes : '') + (ex.beckSide ? ' / beck ' + ex.beckSide : ''), t) + 20;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

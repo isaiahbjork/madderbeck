@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Madderbeck HUD gallery</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../game/style/tokens.css">
+<link rel="stylesheet" href="../../game/style/hud.css">
+<style>
+  html, body { margin: 0; background: #111; }
+  #frame { position: absolute; left: 0; top: 0; width: 768px; height: 480px; overflow: hidden; background: #1f2a44; }
+  #mapwrap { position: absolute; left: 0; top: 30px; width: 616px; height: 426px; overflow: hidden; background: #c3cf9a; }
+  #map { position: absolute; left: 0; top: 0; width: 616px; height: 426px; }
+  #books { position: absolute; left: 0; top: 0; width: 768px; height: 480px; display: none; }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="topbar"></div>
+  <div id="mapwrap"><canvas id="map" width="1232" height="852"></canvas><div id="overlay"></div></div>
+  <div id="dock"></div>
+  <div id="bottombar"></div>
+  <div id="books"></div>
+</div>
+<script type="module">
+  import { makeFixtureGame } from './hud-fixture.js';
+  import { mountHud, refreshHud } from '../../game/src/hud/mountTheHud.js';
+
+  const game = makeFixtureGame();
+  window.hudFixtureGame = game;   // for poking at from a test script
+
+  // a stand-in valley: meadow, a diagonal beck, the ghost's footprint and a dot at every dyer's feet
+  const c = document.getElementById('map');
+  const g = c.getContext('2d');
+  g.scale(2, 2);
+  g.fillStyle = '#c3cf9a'; g.fillRect(0, 0, 616, 426);
+  g.strokeStyle = '#dccfa0'; g.lineWidth = 58; g.lineCap = 'butt';
+  g.beginPath(); g.moveTo(-20, 40); g.lineTo(640, 330); g.stroke();
+  g.strokeStyle = '#8fd0d6'; g.lineWidth = 40;
+  g.beginPath(); g.moveTo(-20, 40); g.lineTo(640, 330); g.stroke();
+  const gh = game.state.ui.ghost;
+  if (gh) {
+    const a = game.view.worldToScreen(gh.x, gh.y);
+    g.fillStyle = 'rgba(63,145,80,0.25)'; g.strokeStyle = '#3f9150'; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+    g.fillRect(a.x, a.y, 72, 72); g.strokeRect(a.x, a.y, 72, 72); g.setLineDash([]);
+  }
+  for (const f of game.state.folk) {
+    const p = game.view.worldToScreen(f.x, f.y);
+    g.fillStyle = 'rgba(31,42,68,0.25)'; g.beginPath(); g.ellipse(p.x + 1, p.y, 6, 2.5, 0, 0, 7); g.fill();
+    g.fillStyle = f.sick ? '#c2362b' : '#6c7389'; g.strokeStyle = '#27304a'; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(p.x - 6, p.y - 18, 12, 18, 4); g.fill(); g.stroke();
+  }
+
+  mountHud(game);
+  const tick = () => { refreshHud(game); requestAnimationFrame(tick); };
+  tick();
+</script>
+</body>
+</html>

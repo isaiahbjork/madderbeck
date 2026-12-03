@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>folk gallery</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; background: #c3cf9a; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { P } from '../../game/src/art/kit.js';
+import { drawFolk } from '../../game/src/folk/drawFolk.js';
+import { lookFor } from '../../game/src/folk/looksOfTheFolk.js';
+
+const POSES = ['walk', 'idle', 'carry', 'haul', 'stir', 'hammer', 'chop', 'saw', 'dig', 'reap', 'sow', 'weave', 'spin', 'fish', 'drink', 'eat', 'sleep', 'sick', 'cheer'];
+const TRADES = ['madder dyer', 'woad dyer', 'weld dyer', 'weaver', 'farmer', 'builder', 'hauler', 'fisher', 'spinner', 'woodcutter', 'baker', 'healer', 'sawyer', 'dyer', 'shepherd', 'brewer', 'weaver', 'farmer', 'clerk'];
+const CARRY = ['boltRed', 'boltPurple', 'boltGreen', 'logs', 'water', 'wool', 'madder', 'bread', 'planks', 'stone', 'alum', 'boltYellow'];
+
+const q = new URLSearchParams(location.search);
+const part = Number(q.get('part') || 1);
+const SHOW = part === 1 ? POSES.slice(0, 10) : POSES.slice(10);
+
+const cv = document.getElementById('c');
+const W = 768, H = 480;
+cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const ctx = cv.getContext('2d');
+
+function folk(i, pose, dir, extra = {}) {
+  const trade = TRADES[i % TRADES.length];
+  return { id: i, name: 'F' + i, trade, pose, dir, carry: pose === 'carry' ? CARRY[i % CARRY.length] : null, look: lookFor(i, trade), ...extra };
+}
+
+function put(f, x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  drawFolk(ctx, f, { t, season: 1, hour: 12, night: 0 });
+  ctx.restore();
+}
+
+function frame(ms) {
+  const t = ms / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = P.meadow[1]; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = P.ink; ctx.font = 'bold 11px system-ui, sans-serif';
+  SHOW.forEach((pose, c) => {
+    const x = 40 + c * 74;
+    ctx.fillText(pose, x - 16, 14);
+    for (let d = 0; d < 4; d++) put(folk(c * 4 + d + part * 40, pose, d), x, 92 + d * 72, 4, t);
+  });
+  ctx.fillText('scale 1.5, facing down / right, many trades:', 8, 380);
+  POSES.forEach((pose, i) => {
+    put(folk(i, pose, 0, { selected: i === 1 }), 20 + i * 39, 420, 1.5, t);
+    put(folk(i + 19, pose, 2), 20 + i * 39, 462, 1.5, t);
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

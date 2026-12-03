@@ -1,0 +1,13 @@
+/* The 768 x 480 frame every screen of Madderbeck is laid out in, scaled to fit the window. */
+html, body { margin: 0; height: 100%; background: #1a2236; overflow: hidden; }
+body { font-family: var(--body); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+#frame { position: absolute; left: 0; top: 0; width: 768px; height: 480px; transform-origin: 0 0; overflow: hidden; background: var(--linen); }
+#topbar { position: absolute; left: 0; top: 0; width: 768px; height: 30px; z-index: 3; }
+#mapwrap { position: absolute; left: 0; top: 30px; width: 616px; height: 426px; overflow: hidden; cursor: default; background: #c3cf9a; }
+#map { position: absolute; left: 0; top: 0; width: 616px; height: 426px; display: block; }
+#overlay { position: absolute; inset: 0; pointer-events: none; }
+#overlay > * { pointer-events: auto; }
+#dock { position: absolute; left: 616px; top: 30px; width: 152px; height: 426px; z-index: 2; }
+#bottombar { position: absolute; left: 0; top: 456px; width: 768px; height: 24px; z-index: 2; }
+#books { position: absolute; inset: 0; z-index: 10; }
+#books[hidden] { display: none; }

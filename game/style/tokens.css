@@ -1,0 +1,39 @@
+/* Madderbeck's paper, ink and dye. Every UI file uses these and no other colours or fonts.
+   The whole game is laid out in a 768 x 480 frame of logical px that is scaled to fit the window,
+   so write plain px: 10px here is 10 logical px, about 17 real px on a 1280-wide window. */
+
+@font-face { font-family: 'Barlow Condensed'; font-weight: 500; src: url('../vendor/fonts/BarlowCondensed-500.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 600; src: url('../vendor/fonts/BarlowCondensed-600.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../vendor/fonts/BarlowCondensed-700.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Zilla Slab'; font-weight: 600; src: url('../vendor/fonts/ZillaSlab-600.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'Zilla Slab'; font-weight: 700; src: url('../vendor/fonts/ZillaSlab-700.woff2') format('woff2'); font-display: block; }
+
+:root {
+  --ink: #1f2a44;          /* text, bars */
+  --ink-2: #27304a;
+  --ink-soft: #6c7389;
+  --linen: #f5efdf;        /* panels */
+  --linen-2: #ece3cc;
+  --linen-edge: #d9cfb5;
+  --white: #fffdf6;
+  --red: #c2362b;          /* madder: danger, the headline accent */
+  --blue: #2e4fa3;         /* woad */
+  --yellow: #e8b923;       /* weld: warnings */
+  --purple: #7a3b98;
+  --green: #3f9150;        /* good news */
+  --orange: #e0762a;
+  --water: #8fd0d6;
+  --head: 'Zilla Slab', Georgia, serif;           /* wordmark, banners, card titles */
+  --body: 'Barlow Condensed', 'Arial Narrow', sans-serif;  /* everything else, mostly caps */
+  --shadow: 0 1.5px 0 rgba(31, 42, 68, 0.28);
+  --radius: 3px;
+}
+
+/* shared atoms */
+.mb-panel { background: var(--linen); border: 1px solid var(--ink-2); border-radius: var(--radius); box-shadow: var(--shadow); color: var(--ink); }
+.mb-caps { font-family: var(--body); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.mb-head { font-family: var(--head); font-weight: 700; letter-spacing: 0.01em; }
+.mb-num { font-family: var(--body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mb-bad { color: var(--red); } .mb-warn { color: #a97a00; } .mb-good { color: var(--green); }
+.mb-chip { display: inline-flex; align-items: center; gap: 2px; font-family: var(--body); font-weight: 700; }
+.mb-swatch { display: inline-block; width: 6px; height: 6px; border-radius: 1.5px; border: 0.75px solid var(--ink-2); }
