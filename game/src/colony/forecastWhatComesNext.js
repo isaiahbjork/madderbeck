@@ -18,6 +18,7 @@ export function forecastWhatComesNext(state) {
 
   // 1. the stain on its way to each clear-water intake
   state.forecast.front = null;
+  state.forecast.wellAhead = null;
   for (const b of state.buildings) {
     if (!WATCH[b.id] || b.built < 1 || b.reach < 0) continue;
     const ahead = hoursUntilStainReaches(state.water, b.reach, 24);
@@ -30,6 +31,7 @@ export function forecastWhatComesNext(state) {
       const h = Math.max(1, Math.round(ahead.hours));
       threats.push({ w: b.id === 'well' ? 90 - h : 50 - h, tone: h <= 8 ? 'bad' : 'warn', text: `${c} REACHES ${WATCH[b.id]} IN ${h} HOUR${h === 1 ? '' : 'S'}`, sub: 'Plant a reed bed or dig a settling pond between them, or stop the vat.' });
       if (b.id === 'well') {
+        state.forecast.wellAhead = { colour: ahead.colour, hours: h };
         warned(state, 'well-coming', `Forecast: ${ahead.colour} would reach the well in ${h} hours`);
         const front = stainFront(state, b.reach);
         if (front) state.forecast.front = { x: front.x, y: front.y, text: `${c} FRONT · ${h} H TO THE WELL`, toX: b.x + b.w / 2, toY: b.y + b.h / 2, toText: `${state.folk.length} DRINK HERE`, tone: 'bad' };
@@ -76,12 +78,14 @@ export function forecastWhatComesNext(state) {
   const well = state.buildings.find((b) => b.id === 'well' && b.built >= 1);
   if (well) {
     const s = stainTotal(stainAt(state.water, well.reach));
-    lines.push({ id: 'well', label: 'WELL', tone: s >= TAINT ? 'bad' : s > 0.05 ? 'warn' : 'good', text: s >= TAINT ? `${colourOf(stainAt(state.water, well.reach))} · ${Math.round(s * 100)}% stain` : 'clear', value: 1 - Math.min(1, s * 2) });
+    const soon = state.forecast.wellAhead;
+    const text = s >= TAINT ? `${colourOf(stainAt(state.water, well.reach))} · ${Math.round(s * 100)}% stain` : soon ? `clear · ${soon.colour} in ${soon.hours} h` : 'clear';
+    lines.push({ id: 'well', label: 'WELL', tone: s >= TAINT ? 'bad' : soon ? 'warn' : 'good', text, value: 1 - Math.min(1, s * 2) });
   }
-  lines.push({ id: 'netherby', label: 'NETHERBY', tone: nb < 0.3 ? 'bad' : nb < 0.6 ? 'warn' : 'good', text: `${state.netherby.text} · ${Math.round(nb * 100)}%`, value: nb });
   const toWinter = state.time.season === 3 ? 0 : (3 - state.time.season) * DAYS_PER_SEASON - state.time.dayOfSeason + 1;
   const winterNeed = Math.round(Math.max(logsNeeded, homes * 0.09 * 10 * DAYS_PER_SEASON * mod(state, 'logUse')));
   lines.push({ id: 'fuel', label: 'LOGS', tone: logsShort > 0 ? 'warn' : 'good', text: toWinter > 0 ? `winter in ${toWinter} days · ${Math.floor(state.goods.logs || 0)} of ${winterNeed}` : `${Math.floor(state.goods.logs || 0)} of ${winterNeed} to the thaw`, value: Math.min(1, (state.goods.logs || 0) / Math.max(20, winterNeed)) });
+  lines.push({ id: 'netherby', label: 'NETHERBY', tone: nb < 0.3 ? 'bad' : nb < 0.6 ? 'warn' : 'good', text: `${state.netherby.text} · ${Math.round(nb * 100)}%`, value: nb });
   lines.push({ id: 'cloth', label: 'CLOTH', tone: (state.goods.cloth || 0) < 2 ? 'warn' : 'good', text: `${Math.floor(state.goods.cloth || 0)} grey · ${Math.floor(state.goods.yarn || 0)} yarn`, value: Math.min(1, (state.goods.cloth || 0) / 10) });
   lines.push({ id: 'barge', label: 'BARGE', tone: 'plain', text: `day ${nextBargeDay(state)} · repute ${Math.round(state.repute * 100)}%`, value: state.repute });
   state.forecast.lines = lines;
